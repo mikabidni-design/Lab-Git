@@ -1,6 +1,101 @@
-﻿Сборка начата в 9:39...
-1>------ Сборка начата: проект: іпз.4, Конфигурация: Debug x64 ------
-1>  4.1.cpp
-1>  іпз.4.vcxproj -> C:\Users\User\source\repos\іпз.4\x64\Debug\іпз.4.exe
-========== Сборка: успешно выполнено — 1 , со сбоем — 0, в актуальном состоянии — 0, пропущено — 0 ==========
-========== Сборка завершено в 9:39 и заняло 01,592 с ==========
+﻿#include <iostream>
+#include <fstream>
+#include <sstream> // НОВЕ: бібліотека для роботи з рядковими потоками (stringstream)
+#include <string>  // НОВЕ: бібліотека для роботи з типом даних string
+
+using namespace std;
+
+void checkValidInput()
+{
+    if (cin.fail())
+    {
+        throw "Invalid input data!";
+    }
+}
+
+void checkValidParams(int n, double a, double b, double h)
+{
+    if (n < 2 || h <= 0 || a > b)
+    {
+        throw "Enter valid data (n >= 2, h > 0, a <= b)!";
+    }
+}
+
+double calculate(int n, double x)
+{
+    double y = 0;
+
+    if (x < 0)
+    {
+        for (int i = 1; i <= n - 1; i++)
+        {
+            for (int j = 1; j <= n; j++)
+            {
+                y += (x - i + j);
+            }
+        }
+    }
+    else
+    {
+        for (int i = 1; i <= n - 1; i++)
+        {
+            y += x / i;
+        }
+    }
+
+    return y;
+}
+
+int main()
+{
+    int n, save;
+    double a, b, h;
+
+    try
+    {
+        cout << "Enter n >= 2, start a, end b, and step h: ";
+        cin >> n >> a >> b >> h;
+        checkValidInput();
+        checkValidParams(n, a, b, h);
+
+        cout << "Save results to file? (1 - yes, 0 - no): ";
+        cin >> save;
+        checkValidInput();
+
+        // НОВЕ: створюємо рядковий потік для формування єдиного рядка звіту
+        stringstream ss;
+
+        for (double x = a; x <= b + 1e-9; x += h)
+        {
+            double y = calculate(n, x);
+
+            // ЗМІНЕНО: замість прямого виводу одразу накопичуємо всі кроки в рядок
+            ss << "x = " << x << "; y = " << y << "; n = " << n << "\n";
+        }
+
+        // НОВЕ: перетворюємо потік у звичайний рядок string та виводимо на екран
+        string resultText = ss.str();
+        cout << "\nFormatted result string:\n" << resultText;
+
+        // ЗМІНЕНО: записуємо у файл одразу весь сформований рядок
+        if (save == 1)
+        {
+            ofstream fout("test.txt");
+            fout << resultText;
+            fout.close();
+            cout << "String successfully saved to test.txt" << endl;
+        }
+    }
+    catch (const char* ex)
+    {
+        cout << ex << endl;
+        return -1;
+    }
+    catch (...)
+    {
+        cout << "Unknown error!" << endl;
+        return -2;
+    }
+
+    return 0;
+}
